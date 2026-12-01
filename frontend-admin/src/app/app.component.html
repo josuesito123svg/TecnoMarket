@@ -1,0 +1,903 @@
+
+<!-- ====================================== -->
+<!-- INICIO DE SESIÓN CON FORMULARIO REACTIVO -->
+<!-- ====================================== -->
+
+<section class="login-screen" *ngIf="!sesionActiva">
+
+  <div class="login-card">
+
+    <div class="login-brand">
+      <div class="login-logo">TM</div>
+      <h1>TecnoMarket</h1>
+    </div>
+
+    <p class="login-subtitle">Panel de administración</p>
+
+    <h2>Bienvenido nuevamente</h2>
+
+    <p class="login-description">
+      Ingresa tus credenciales para acceder al sistema.
+    </p>
+
+    <form [formGroup]="formLogin" (ngSubmit)="iniciarSesion()">
+
+      <label for="email">Correo electrónico</label>
+
+      <input
+        id="email"
+        type="email"
+        formControlName="email"
+        placeholder="admin@tecnomarket.com"
+        autocomplete="username"
+      />
+
+      <div
+        class="login-error"
+        *ngIf="formLogin.get('email')?.touched &&
+               formLogin.get('email')?.hasError('required')">
+        El correo electrónico es obligatorio.
+      </div>
+
+      <div
+        class="login-error"
+        *ngIf="formLogin.get('email')?.touched &&
+               formLogin.get('email')?.hasError('email')">
+        Ingresa un correo electrónico válido.
+      </div>
+
+
+      <label for="password">Contraseña</label>
+
+      <input
+        id="password"
+        type="password"
+        formControlName="password"
+        placeholder="Ingresa tu contraseña"
+        autocomplete="current-password"
+      />
+
+      <div
+        class="login-error"
+        *ngIf="formLogin.get('password')?.touched &&
+               formLogin.get('password')?.invalid">
+        La contraseña es obligatoria.
+      </div>
+
+      <div class="login-error" *ngIf="errorLogin">
+        {{ errorLogin }}
+      </div>
+
+      <button
+        type="submit"
+        class="login-button"
+        [disabled]="iniciandoSesion">
+
+        {{ iniciandoSesion ? 'Ingresando...' : 'Iniciar sesión' }}
+
+      </button>
+
+    </form>
+
+    <p class="login-footer">
+      Acceso exclusivo para administradores.
+    </p>
+
+  </div>
+
+</section>
+
+
+<!-- ====================================== -->
+<!-- DASHBOARD ADMINISTRATIVO -->
+<!-- ====================================== -->
+
+<div class="dashboard" *ngIf="sesionActiva">
+
+  <!-- MENÚ LATERAL -->
+  <aside class="sidebar">
+
+    <div class="brand">
+      <div class="brand-logo">TM</div>
+
+      <div>
+        <h2>TecnoMarket</h2>
+        <span>Panel administrativo</span>
+      </div>
+    </div>
+
+    <div class="menu-title">PRINCIPAL</div>
+
+    <nav class="navigation">
+
+      <a href="#" class="nav-item active">
+        <span>▦</span> Dashboard
+      </a>
+
+      <a href="#productos" class="nav-item">
+        <span>▣</span> Productos
+      </a>
+
+      <a href="#pedidos" class="nav-item">
+        <span>▧</span> Pedidos
+      </a>
+
+      <a href="#" class="nav-item">
+        <span>♙</span> Clientes
+      </a>
+
+      <a href="#" class="nav-item">
+        <span>▥</span> Inventario
+      </a>
+
+      <div class="menu-title secondary-title">
+        GESTIÓN
+      </div>
+
+      <a href="#estadisticas" class="nav-item">
+        <span>▨</span> Estadísticas
+      </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="online-indicator"></div>
+
+      <div>
+        <strong>Sistema conectado</strong>
+        <small>Backend TecnoMarket</small>
+      </div>
+    </div>
+
+  </aside>
+
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="main-content">
+
+    <header class="topbar">
+
+      <span class="breadcrumb">
+        TecnoMarket / Dashboard
+      </span>
+
+      <div class="admin-profile">
+
+        <div class="avatar">AD</div>
+
+        <div class="profile-info">
+          <strong>{{ nombreAdmin }}</strong>
+          <small>Superusuario</small>
+        </div>
+
+        <button
+          type="button"
+          class="logout-button"
+          (click)="cerrarSesion()">
+          Cerrar sesión
+        </button>
+
+      </div>
+
+    </header>
+
+
+    <div class="content">
+
+      <!-- BIENVENIDA -->
+      <section class="welcome-section">
+
+        <div>
+          <span class="eyebrow">PANEL DE CONTROL</span>
+
+          <h1>¡Bienvenido a TecnoMarket!</h1>
+
+          <p>
+            Consulta y administra las operaciones reales de tu tienda.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="refresh-button"
+          (click)="cargarEstadisticas()"
+          [disabled]="cargandoEstadisticas">
+          ↻ Actualizar estadísticas
+        </button>
+
+      </section>
+
+
+      <!-- ERRORES DE ESTADÍSTICAS -->
+      <div *ngIf="errorEstadisticas" class="error-message">
+        {{ errorEstadisticas }}
+      </div>
+
+
+      <!-- INDICADORES REALES -->
+      <section class="stats-grid">
+
+        <article class="stat-card">
+
+          <div class="stat-top">
+            <span class="stat-label">Importe de pedidos</span>
+            <span class="stat-icon purple">S/</span>
+          </div>
+
+          <h2>
+            S/ {{ estadisticas.importePedidosNoCancelados | number:'1.2-2' }}
+          </h2>
+
+          <span class="stat-note">
+            Pedidos no cancelados; no equivale a pagos cobrados
+          </span>
+
+        </article>
+
+
+        <article class="stat-card">
+
+          <div class="stat-top">
+            <span class="stat-label">Pedidos registrados</span>
+            <span class="stat-icon blue">▤</span>
+          </div>
+
+          <h2>{{ estadisticas.pedidos.total }}</h2>
+
+          <span class="stat-note">
+            {{ estadisticas.pedidos.pendientes }} pendientes
+          </span>
+
+        </article>
+
+
+        <article class="stat-card">
+
+          <div class="stat-top">
+            <span class="stat-label">Productos</span>
+            <span class="stat-icon green">▣</span>
+          </div>
+
+          <h2>{{ estadisticas.productos.total }}</h2>
+
+          <span class="stat-note">
+            {{ estadisticas.productos.activos }} productos activos
+          </span>
+
+        </article>
+
+
+        <article class="stat-card">
+
+          <div class="stat-top">
+            <span class="stat-label">Clientes con pedidos</span>
+            <span class="stat-icon orange">♙</span>
+          </div>
+
+          <h2>{{ obtenerCantidadClientes() }}</h2>
+
+          <span class="stat-note">
+            Clientes que realizaron compras
+          </span>
+
+        </article>
+
+      </section>
+
+
+      <!-- INDICADORES DE INVENTARIO -->
+      <section class="stats-grid">
+
+        <article class="stat-card">
+
+          <div class="stat-top">
+            <span class="stat-label">Unidades en inventario</span>
+            <span class="stat-icon blue">▥</span>
+          </div>
+
+          <h2>{{ estadisticas.productos.stockTotal }}</h2>
+
+          <span class="stat-note">
+            Unidades disponibles en catálogo
+          </span>
+
+        </article>
+
+
+        <article class="stat-card">
+
+          <div class="stat-top">
+            <span class="stat-label">Productos con bajo stock</span>
+            <span class="stat-icon orange">!</span>
+          </div>
+
+          <h2>{{ estadisticas.productos.bajoStock }}</h2>
+
+          <span class="stat-note">
+            Productos activos con 5 unidades o menos
+          </span>
+
+        </article>
+
+
+        <article class="stat-card">
+
+          <div class="stat-top">
+            <span class="stat-label">Pedidos en proceso</span>
+            <span class="stat-icon purple">↻</span>
+          </div>
+
+          <h2>
+            {{ estadisticas.pedidos.procesando + estadisticas.pedidos.enviados }}
+          </h2>
+
+          <span class="stat-note">
+            Procesando y enviados
+          </span>
+
+        </article>
+
+
+        <article class="stat-card">
+
+          <div class="stat-top">
+            <span class="stat-label">Pedidos entregados</span>
+            <span class="stat-icon green">✓</span>
+          </div>
+
+          <h2>{{ estadisticas.pedidos.entregados }}</h2>
+
+          <span class="stat-note">
+            Compras marcadas como entregadas
+          </span>
+
+        </article>
+
+      </section>
+
+
+      <!-- GRÁFICO DE PEDIDOS -->
+      <section id="estadisticas" class="panel sales-panel">
+
+        <div class="panel-heading">
+
+          <div>
+            <h3>Resumen de pedidos</h3>
+            <p>Importe mensual de los últimos seis meses</p>
+          </div>
+
+          <span class="period-label">
+            Datos de MongoDB
+          </span>
+
+        </div>
+
+        <div *ngIf="cargandoEstadisticas" class="empty-state">
+          Actualizando estadísticas...
+        </div>
+
+        <div
+          class="chart"
+          *ngIf="!cargandoEstadisticas && graficoVentas.length > 0">
+
+          <div class="chart-grid">
+            <div class="chart-line"></div>
+            <div class="chart-line"></div>
+            <div class="chart-line"></div>
+            <div class="chart-line"></div>
+          </div>
+
+          <div class="bars">
+
+            <div
+              class="bar-group"
+              *ngFor="let mes of graficoVentas">
+
+              <div
+                class="bar"
+                [class.current]="mes.etiqueta === graficoVentas[graficoVentas.length - 1].etiqueta"
+                [style.height.%]="alturaGrafico(mes.total)"
+                [title]="'Importe: S/ ' + mes.total + ' | Pedidos: ' + mes.cantidad">
+              </div>
+
+              <small>{{ mes.etiqueta }}</small>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="chart-summary">
+
+          <div *ngFor="let mes of graficoVentas">
+
+            <span>{{ mes.etiqueta | titlecase }}:</span>
+
+            <strong>
+              S/ {{ mes.total | number:'1.2-2' }}
+            </strong>
+
+            <small>{{ mes.cantidad }} pedidos</small>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- PRODUCTOS DESTACADOS -->
+      <section class="panel products-panel">
+
+        <div class="panel-heading">
+          <div>
+            <h3>Productos registrados</h3>
+            <p>Primeros productos del catálogo actual</p>
+          </div>
+        </div>
+
+        <div
+          class="product-row"
+          *ngFor="let producto of (productos | slice:0:3)">
+
+          <div class="product-icon laptop">📦</div>
+
+          <div class="product-details">
+            <strong>{{ producto.nombre }}</strong>
+            <small>{{ producto.categoria }}</small>
+          </div>
+
+          <strong>
+            S/ {{ producto.precio | number:'1.2-2' }}
+          </strong>
+
+        </div>
+
+        <div *ngIf="productos.length === 0" class="empty-state">
+          No hay productos registrados.
+        </div>
+
+      </section>
+
+
+      <!-- ================================= -->
+      <!-- GESTIÓN DE PRODUCTOS -->
+      <!-- ================================= -->
+
+      <section id="productos" class="panel orders-panel">
+
+        <div class="panel-heading">
+
+          <div>
+            <h3>Gestión de productos</h3>
+            <p>Administración de productos de MongoDB Atlas</p>
+          </div>
+
+          <button
+            type="button"
+            class="refresh-button"
+            (click)="cargarProductos()">
+            ↻ Actualizar
+          </button>
+
+        </div>
+
+
+        <div class="product-actions">
+
+          <button
+            type="button"
+            class="add-button"
+            (click)="nuevoProducto()">
+            + Nuevo producto
+          </button>
+
+        </div>
+
+
+        <div *ngIf="mensajeProducto" class="success-message">
+          {{ mensajeProducto }}
+        </div>
+
+        <div *ngIf="errorFormulario" class="error-message">
+          {{ errorFormulario }}
+        </div>
+
+
+        <!-- FORMULARIO REACTIVO DE PRODUCTOS -->
+        <div
+          class="product-form-container"
+          *ngIf="mostrarFormularioProducto">
+
+          <h3>
+            {{ productoEditandoId ? 'Editar producto' : 'Registrar producto' }}
+          </h3>
+
+          <form
+            [formGroup]="formProducto"
+            (ngSubmit)="guardarProducto()">
+
+            <div class="product-form-grid">
+
+
+              <div class="form-field">
+
+                <label>Nombre del producto</label>
+
+                <input
+                  type="text"
+                  formControlName="nombre"
+                  placeholder="Ej. Laptop HP"
+                />
+
+                <small
+                  class="login-error"
+                  *ngIf="formProducto.get('nombre')?.touched &&
+                         formProducto.get('nombre')?.invalid">
+                  Escribe un nombre con al menos 2 caracteres.
+                </small>
+
+              </div>
+
+
+              <div class="form-field">
+
+                <label>Categoría</label>
+
+                <input
+                  type="text"
+                  formControlName="categoria"
+                  placeholder="Ej. Laptops"
+                />
+
+                <small
+                  class="login-error"
+                  *ngIf="formProducto.get('categoria')?.touched &&
+                         formProducto.get('categoria')?.invalid">
+                  La categoría es obligatoria.
+                </small>
+
+              </div>
+
+
+              <div class="form-field">
+
+                <label>Precio (S/)</label>
+
+                <input
+                  type="number"
+                  formControlName="precio"
+                  min="0"
+                  step="0.01"
+                />
+
+                <small
+                  class="login-error"
+                  *ngIf="formProducto.get('precio')?.touched &&
+                         formProducto.get('precio')?.invalid">
+                  Ingresa un precio válido, igual o mayor que cero.
+                </small>
+
+              </div>
+
+
+              <div class="form-field">
+
+                <label>Stock disponible</label>
+
+                <input
+                  type="number"
+                  formControlName="stock"
+                  min="0"
+                  step="1"
+                />
+
+                <small
+                  class="login-error"
+                  *ngIf="formProducto.get('stock')?.touched &&
+                         formProducto.get('stock')?.hasError('required')">
+                  El stock es obligatorio.
+                </small>
+
+                <small
+                  class="login-error"
+                  *ngIf="formProducto.get('stock')?.touched &&
+                         formProducto.get('stock')?.hasError('stockInvalido')">
+                  El stock debe ser un número entero no negativo.
+                </small>
+
+              </div>
+
+
+              <div class="form-field full-field">
+
+                <label>Descripción</label>
+
+                <textarea
+                  formControlName="descripcion"
+                  placeholder="Descripción del producto">
+                </textarea>
+
+              </div>
+
+
+              <div class="form-field full-field">
+
+                <label class="active-checkbox">
+
+                  <input
+                    type="checkbox"
+                    formControlName="activo"
+                  />
+
+                  Producto activo
+
+                </label>
+
+              </div>
+
+            </div>
+
+
+            <div class="form-buttons">
+
+              <button
+                type="submit"
+                class="save-button"
+                [disabled]="guardandoProducto">
+
+                {{
+                  guardandoProducto
+                    ? 'Guardando...'
+                    : (productoEditandoId
+                        ? 'Actualizar producto'
+                        : 'Guardar producto')
+                }}
+
+              </button>
+
+
+              <button
+                type="button"
+                class="cancel-button"
+                (click)="cancelarFormulario()">
+                Cancelar
+              </button>
+
+            </div>
+
+          </form>
+
+        </div>
+
+
+        <div *ngIf="cargandoProductos" class="empty-state">
+          Cargando productos...
+        </div>
+
+        <div *ngIf="errorProductos" class="empty-state error">
+          {{ errorProductos }}
+        </div>
+
+
+        <!-- TABLA DE PRODUCTOS -->
+        <div
+          class="table-container"
+          *ngIf="!cargandoProductos && !errorProductos">
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>PRODUCTO</th>
+                <th>CATEGORÍA</th>
+                <th>PRECIO</th>
+                <th>STOCK</th>
+                <th>ESTADO</th>
+                <th>ACCIONES</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr *ngFor="let producto of productos">
+
+                <td>
+                  <strong>{{ producto.nombre }}</strong>
+                </td>
+
+                <td>{{ producto.categoria }}</td>
+
+                <td>
+                  S/ {{ producto.precio | number:'1.2-2' }}
+                </td>
+
+                <td>{{ producto.stock }}</td>
+
+                <td>
+                  <span
+                    class="status"
+                    [ngClass]="producto.activo ? 'completed' : 'pending'">
+                    {{ producto.activo ? 'Activo' : 'Inactivo' }}
+                  </span>
+                </td>
+
+                <td class="action-buttons">
+
+                  <button
+                    type="button"
+                    class="edit-button"
+                    (click)="editarProducto(producto)">
+                    Editar
+                  </button>
+
+                  <button
+                    type="button"
+                    class="delete-button"
+                    (click)="eliminarProducto(producto)">
+                    Eliminar
+                  </button>
+
+                </td>
+
+              </tr>
+
+
+              <tr *ngIf="productos.length === 0">
+                <td colspan="6">
+                  No hay productos registrados.
+                </td>
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </section>
+
+
+      <!-- ================================= -->
+      <!-- GESTIÓN DE PEDIDOS -->
+      <!-- ================================= -->
+
+      <section id="pedidos" class="panel orders-panel">
+
+        <div class="panel-heading">
+
+          <div>
+            <h3>Gestión de pedidos</h3>
+            <p>Pedidos reales registrados en MongoDB Atlas</p>
+          </div>
+
+          <button
+            type="button"
+            class="refresh-button"
+            (click)="cargarPedidos()">
+            ↻ Actualizar
+          </button>
+
+        </div>
+
+
+        <div *ngIf="mensajePedido" class="success-message">
+          {{ mensajePedido }}
+        </div>
+
+        <div *ngIf="cargandoPedidos" class="empty-state">
+          Cargando pedidos...
+        </div>
+
+        <div *ngIf="errorPedidos" class="error-message">
+          {{ errorPedidos }}
+        </div>
+
+
+        <!-- TABLA DE PEDIDOS -->
+        <div
+          class="table-container"
+          *ngIf="!cargandoPedidos && !errorPedidos">
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>N.º PEDIDO</th>
+                <th>CLIENTE</th>
+                <th>FECHA</th>
+                <th>PRODUCTOS</th>
+                <th>TOTAL</th>
+                <th>ESTADO</th>
+                <th>ACTUALIZAR</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr *ngFor="let pedido of pedidos">
+
+                <td>
+                  <strong>#{{ pedido._id | slice:-6 }}</strong>
+                </td>
+
+                <td>
+                  {{ pedido.usuario.nombre || 'Cliente' }}
+                </td>
+
+                <td>
+                  {{ pedido.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                </td>
+
+                <td>
+                  <span
+                    *ngFor="let item of pedido.productos; let ultimo = last">
+
+                    {{ item.nombreProducto }} (x{{ item.cantidad }}){{ ultimo ? '' : ', ' }}
+
+                  </span>
+                </td>
+
+                <td>
+                  <strong>
+                    S/ {{ pedido.total | number:'1.2-2' }}
+                  </strong>
+                </td>
+
+                <td>
+
+                  <span
+                    class="status"
+                    [ngClass]="claseEstado(pedido.estado)">
+                    {{ pedido.estado | titlecase }}
+                  </span>
+
+                </td>
+
+                <td>
+
+                  <select
+                    [value]="pedido.estado"
+                    [disabled]="pedido.estado === 'cancelado'"
+                    (change)="cambiarEstadoPedido(pedido, $any($event.target).value)"
+                    style="padding:7px;border:1px solid #dfe2ea;border-radius:6px;font-size:11px;">
+
+                    <option value="pendiente">Pendiente</option>
+                    <option value="procesando">Procesando</option>
+                    <option value="enviado">Enviado</option>
+                    <option value="entregado">Entregado</option>
+                    <option value="cancelado">Cancelar</option>
+
+                  </select>
+
+                </td>
+
+              </tr>
+
+
+              <tr *ngIf="pedidos.length === 0">
+                <td colspan="7">
+                  No existen pedidos registrados.
+                </td>
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </section>
+
+
+      <!-- PIE DE PÁGINA -->
+      <footer class="footer">
+        TecnoMarket © 2026 · Sistema de gestión comercial
+      </footer>
+
+    </div>
+
+  </main>
+
+</div>

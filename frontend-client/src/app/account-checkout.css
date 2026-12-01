@@ -1,0 +1,263 @@
+
+/* CUENTA DEL CLIENTE */
+
+.customer-actions {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.account-button {
+  padding: 11px 15px;
+  background: white;
+  color: var(--blue);
+  border: 1px solid var(--blue);
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.account-button:hover {
+  background: var(--blue-light);
+}
+
+.customer-session {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text);
+  font-size: 11px;
+}
+
+.customer-session span {
+  max-width: 125px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.customer-session button {
+  border: none;
+  background: transparent;
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* MODAL DE REGISTRO Y LOGIN */
+
+.account-backdrop {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  padding: 20px;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  background: rgba(15, 26, 49, 0.62);
+}
+
+.account-modal {
+  width: min(440px, 100%);
+  position: relative;
+  padding: 35px;
+  border-radius: 15px;
+  background: white;
+  box-shadow: 0 20px 65px rgba(0, 0, 0, 0.2);
+}
+
+.account-close {
+  position: absolute;
+  top: 15px;
+  right: 17px;
+  width: 33px;
+  height: 33px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: white;
+  color: var(--text);
+  font-size: 21px;
+}
+
+.account-logo {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--blue);
+  color: white;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.account-modal h2 {
+  margin-top: 20px;
+  font-family: 'Manrope', Arial, sans-serif;
+  font-size: 23px;
+  line-height: 1.3;
+}
+
+.account-description {
+  margin: 8px 0 23px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.account-modal form {
+  display: flex;
+  flex-direction: column;
+}
+
+.account-modal label,
+.checkout-form label {
+  margin: 15px 0 7px;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.account-modal input,
+.checkout-form input,
+.checkout-form textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  outline: none;
+  background: white;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.account-modal input:focus,
+.checkout-form input:focus,
+.checkout-form textarea:focus {
+  border-color: var(--blue);
+}
+
+.account-submit {
+  width: 100%;
+  min-height: 45px;
+  margin-top: 22px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--blue);
+  color: white;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.account-submit:hover {
+  background: var(--blue-dark);
+}
+
+.account-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.account-error {
+  margin-top: 12px;
+  padding: 11px;
+  border-radius: 7px;
+  background: #fff0f0;
+  color: #bc3838;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.account-switch {
+  margin-top: 22px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 11px;
+}
+
+.account-switch button {
+  margin-left: 5px;
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* PROCESO DE COMPRA */
+
+.checkout-form {
+  display: flex;
+  flex-direction: column;
+  padding-top: 13px;
+  border-top: 1px solid var(--border);
+}
+
+.checkout-form h3 {
+  margin-bottom: 8px;
+  font-family: 'Manrope', Arial, sans-serif;
+  font-size: 16px;
+}
+
+.checkout-form > p {
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.checkout-form > p strong {
+  color: var(--text);
+}
+
+.checkout-form textarea {
+  min-height: 75px;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.checkout-form .checkout-button {
+  margin-top: 18px;
+}
+
+.checkout-back {
+  margin-top: 10px;
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: white;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.checkout-back:hover {
+  color: var(--blue);
+  border-color: var(--blue);
+}
+
+.checkout-note {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+  .customer-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .account-modal {
+    padding: 27px 22px;
+  }
+
+  .customer-session span {
+    max-width: 100px;
+  }
+}
