@@ -45,7 +45,7 @@ export interface RespuestaPedidos {
 })
 export class PedidoService {
 
-    private apiUrl = "http://localhost:3001/api/pedidos";
+    private apiUrl = "https://tecnomarket-api-r45h.onrender.com/api/pedidos";
 
     constructor(private http: HttpClient) {}
 

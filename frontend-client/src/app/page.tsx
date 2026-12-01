@@ -9,7 +9,7 @@ import {
   ProductoTienda
 } from "./StoreContext";
 
-const API_BASE = "http://localhost:3001";
+const API_BASE = "https://tecnomarket-api-r45h.onrender.com";
 
 type ModoCuenta = "login" | "registro";
 

@@ -38,7 +38,7 @@ export interface Estadisticas {
 })
 export class EstadisticaService {
 
-    private apiUrl = "http://localhost:3001/api/estadisticas";
+    private apiUrl = "https://tecnomarket-api-r45h.onrender.com/api/estadisticas";
 
     constructor(private http: HttpClient) {}
 

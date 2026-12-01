@@ -11,7 +11,7 @@ import {
 
 import type { ReactNode } from "react";
 
-const API_BASE = "http://localhost:3001";
+const API_BASE = "https://tecnomarket-api-r45h.onrender.com";
 
 export interface ProductoTienda {
   _id: string;

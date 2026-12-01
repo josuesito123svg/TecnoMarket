@@ -29,7 +29,7 @@ interface RespuestaPedidos {
   pedidos: Pedido[];
 }
 
-const API_BASE = "http://localhost:3001";
+const API_BASE = "https://tecnomarket-api-r45h.onrender.com";
 
 function formatoDinero(valor: number): string {
   return new Intl.NumberFormat("es-PE", {

@@ -30,7 +30,7 @@ export interface RespuestaOperacion {
 })
 export class ProductoService {
 
-    private apiUrl = "http://localhost:3001/api/productos";
+    private apiUrl = "https://tecnomarket-api-r45h.onrender.com/api/productos";
 
     constructor(private http: HttpClient) {}
 

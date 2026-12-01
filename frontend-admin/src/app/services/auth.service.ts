@@ -22,7 +22,7 @@ export interface RespuestaLogin {
 })
 export class AuthService {
 
-    private apiUrl = "http://localhost:3001/api/auth";
+    private apiUrl = "https://tecnomarket-api-r45h.onrender.com/api/auth";
 
     constructor(private http: HttpClient) {}
 
